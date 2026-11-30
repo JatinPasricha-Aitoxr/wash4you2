@@ -108,9 +108,27 @@ function createApp({ repo, content, media } = {}) {
   // -------------------------------------------------------------- studio
   async function studioPages() {
     await editsite.ensure();
-    const f = editsite.safeFile('sitemap.xml'); const out = [];
-    const main = ['/', '/services/', '/pricing/', '/packages/', '/about-us/', '/locate-us/', '/contact-us/', '/blog/', '/steam-iron/', '/wash4you-overview/', '/best-dryclean-near-me/', '/best-dryclean-in-gurgaon/'];
-    if (f) for (const m of fs.readFileSync(f, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) { let p; try { p = new URL(m[1]).pathname || '/'; } catch { continue; } out.push(p); }
+    // Every page that exists in the editable build, found by walking its folders. (Not the sitemap: that is
+    // an index of child files and deliberately leaves out noindexed and redirect pages, which are still pages
+    // the owner may want to edit, except the redirects.)
+    const out = [];
+    const main = ['/', '/services/', '/pricing/', '/packages/', '/about-us/', '/locate-us/', '/contact-us/', '/blog/', '/steam-iron/', '/wash4you-overview/', '/best-dryclean-in-gurgaon/'];
+    const SKIP = new Set(['assets', 'sitemaps', 'wash4y', 'webapp', 'node_modules', 'admin', 'cms', 'src', 'content', 'tools']);
+    const root = path.resolve(editsite.dir());
+    const walk = (rel, depth) => {
+      let ents; try { ents = fs.readdirSync(path.join(root, rel), { withFileTypes: true }); } catch { return; }
+      for (const e of ents) {
+        if (!e.isDirectory() || e.name.startsWith('.') || (depth === 0 && SKIP.has(e.name))) continue;
+        const r = rel ? rel + '/' + e.name : e.name, idx = path.join(root, r, 'index.html');
+        if (fs.existsSync(idx)) {
+          const head = fs.readFileSync(idx, { encoding: 'utf8', flag: 'r' }).slice(0, 1200);
+          if (!/http-equiv="refresh"/i.test(head)) out.push('/' + r + '/');          // a redirect stub is not a page
+        }
+        if (depth < 2) walk(r, depth + 1);
+      }
+    };
+    if (fs.existsSync(path.join(root, 'index.html'))) out.push('/');
+    walk('', 0);
     const postSlugs = new Set((await repo.list('content/posts/').catch(() => [])).map((f) => f.path.split('/').pop().replace(/\.md$/, '')));
     const group = (p) => main.includes(p) ? 'Main pages' : p.startsWith('/products/') ? 'Products' : p.startsWith('/services/') ? 'Services' : (p.startsWith('/blog/') || postSlugs.has(p.replace(/\//g, ''))) ? 'Blog' : p.startsWith('/laundry-service-') ? 'Area pages' : 'Other';
     const order = { 'Main pages': 0, Services: 1, Products: 2, Blog: 3, 'Area pages': 4, Other: 5 };

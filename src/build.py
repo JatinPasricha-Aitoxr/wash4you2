@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import math
@@ -403,7 +404,7 @@ def load_posts(posts_dir: Path, base_url: str) -> list[dict]:
 
     A post lives at /<slug>/ (the URL the blog has always used, so existing
     links and search rankings keep working). Only `status: published` posts
-    are built. Front matter: title, date, excerpt, meta_description, category,
+    are built. Front matter: title, date, excerpt, meta_title, meta_description, category,
     cover_service_slug (the service the card art falls back to), image.
     """
     posts: list[dict] = []
@@ -437,6 +438,7 @@ def load_posts(posts_dir: Path, base_url: str) -> list[dict]:
             "date": shown,
             "date_iso": iso,
             "excerpt": excerpt,
+            "meta_title": " ".join(str(meta.get("meta_title") or "").split()),
             "meta_description": " ".join(str(meta.get("meta_description") or excerpt).split()),
             "category": str(meta.get("category") or "Guides").strip(),
             "art": meta.get("cover_service_slug") or "",
@@ -553,6 +555,134 @@ def load_generated(gen_dir: Path) -> dict:
     return out
 
 
+# ---------------------------------------------------------------- stores ----
+_DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+_DAY_NAMES = {"Mo": "Monday", "Tu": "Tuesday", "We": "Wednesday", "Th": "Thursday",
+              "Fr": "Friday", "Sa": "Saturday", "Su": "Sunday"}
+
+
+def is_todo(v) -> bool:
+    """True for an unset value or a TODO(owner) placeholder."""
+    return v is None or v == "" or (isinstance(v, str) and v.strip().upper().startswith("TODO"))
+
+
+def _expand_days(spec: str) -> list[str]:
+    out: list[str] = []
+    for part in spec.replace(" ", "").split(","):
+        if "-" in part:
+            a, b = part.split("-")
+            i, j = _DAYS.index(a), _DAYS.index(b)
+            out += _DAYS[i:j + 1] if i <= j else _DAYS[i:] + _DAYS[:j + 1]
+        elif part:
+            out.append(part)
+    return out
+
+
+def load_stores(path: Path) -> list[dict]:
+    """stores.json -> the list every template sees as `site.locations`.
+
+    Keeps the legacy keys the templates already use (address, map_url) and
+    resolves TODO(owner) placeholders to None, so a template or schema node
+    only ever renders a value that is really there."""
+    raw = load_json(path)["stores"]
+    out = []
+    for st in raw:
+        s = dict(st)
+        tail = " ".join(x for x in [s["region"] if s["region"] not in s["city"] else "", s.get("postal_code") or ""] if x)
+        s["address"] = ", ".join([s["street"], s["locality"], s["city"]]) + (", " + tail if tail else "")
+        s["map_url"] = s.get("directions_url")
+        for k in ("lat", "lng", "mapUrl", "mapEmbedUrl", "photo", "google_review_url"):
+            if is_todo(s.get(k)):
+                s[k] = None
+        hours = s.get("openingHours")
+        s["hours"], s["hours_spec"] = None, []
+        if isinstance(hours, list) and hours:
+            lines, spec = [], []
+            for h in hours:
+                days = _expand_days(h["days"])
+                spec.append({"dayOfWeek": [_DAY_NAMES[d] for d in days], "opens": h["opens"], "closes": h["closes"]})
+                label = h["days"].replace("-", "–").replace(",", ", ")
+                lines.append(f"{label}: {h['opens']}–{h['closes']}")
+            s["hours"], s["hours_spec"] = lines, spec
+        missing = [k for k, v in (("openingHours", s["hours"]), ("lat", s["lat"]), ("lng", s["lng"]), ("mapUrl", s["mapUrl"])) if not v]
+        if missing:
+            print(f"WARNING: store '{s['id']}' has placeholder {', '.join(missing)} in stores.json; "
+                  "those schema properties/sections are omitted.", file=sys.stderr)
+        out.append(s)
+    return out
+
+
+
+_IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.I)
+_IMG_DIM_CACHE: dict[str, tuple[int, int] | None] = {}
+
+
+def add_img_dimensions(rendered: str, page_dir: Path) -> str:
+    """Give every local <img> that has neither width nor height its real pixel
+    size (read from the built file), so the browser reserves the space before
+    the image loads (no layout shift). The global `img { height: auto }` in
+    base.css keeps the aspect ratio. Tags that already carry either attribute
+    are left alone."""
+    try:
+        from PIL import Image
+    except ImportError:  # Pillow is optional: without it the page is unchanged.
+        return rendered
+
+    def dims(path: Path):
+        key = str(path)
+        if key not in _IMG_DIM_CACHE:
+            try:
+                with Image.open(path) as im:
+                    _IMG_DIM_CACHE[key] = im.size
+            except Exception:
+                _IMG_DIM_CACHE[key] = None
+        return _IMG_DIM_CACHE[key]
+
+    def fix(m: re.Match) -> str:
+        tag = m.group(0)
+        if re.search(r"\s(width|height)\s*=", tag, re.I):
+            return tag
+        src = re.search(r'\ssrc="([^"]+)"', tag)
+        if not src:
+            return tag
+        u = src.group(1).split("?")[0].split("#")[0]
+        if re.match(r"(https?:)?//|data:", u) or u.lower().endswith(".svg"):
+            return tag
+        f = (page_dir / u).resolve() if not u.startswith("/") else (DIST_DIR / u.lstrip("/"))
+        d = dims(f) if f.is_file() else None
+        return tag if not d else tag.replace("<img", f'<img width="{d[0]}" height="{d[1]}"', 1)
+
+    return _IMG_TAG_RE.sub(fix, rendered)
+
+
+
+_TRACK_RULES = [
+    (re.compile(r"wa\.me/|api\.whatsapp\.com|whatsapp\.com/send", re.I), "whatsapp"),
+    (re.compile(r"^tel:", re.I), "call"),
+    (re.compile(r"app\.wash4you\.in", re.I), "book-pickup"),
+]
+_A_TAG_RE = re.compile(r"<a\b[^>]*>", re.I)
+
+
+def add_tracking_hooks(rendered: str) -> str:
+    """data-track hooks for GA4 / Google Tag Manager: WhatsApp links, tel:
+    links and booking links get data-track="whatsapp" | "call" | "book-pickup".
+    Attribute only: no visible change. Links that already have one are kept."""
+    def fix(m: re.Match) -> str:
+        tag = m.group(0)
+        if "data-track" in tag:
+            return tag
+        href = re.search(r'\shref="([^"]*)"', tag)
+        if not href:
+            return tag
+        for rx, name in _TRACK_RULES:
+            if rx.search(href.group(1)):
+                return tag[:-1] + f' data-track="{name}">'
+        return tag
+    return _A_TAG_RE.sub(fix, rendered)
+
+
+
 def get_paths(depth: int) -> tuple[str, str]:
     """Return (root_path, asset_path) for a page at given directory depth."""
     if depth == 0:
@@ -564,6 +694,22 @@ def get_paths(depth: int) -> tuple[str, str]:
 def write_html(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
+
+
+def write_redirect_stub(rel_dir: str, new_url: str, title: str) -> None:
+    """A page that stands in for a URL that moved: an instant meta refresh plus a canonical pointing
+    at the new address, and nothing else. (Google treats an instant refresh as a permanent redirect;
+    a `noindex` here would contradict the canonical, so there is none.) The same moves are also real
+    301s in .htaccess, which wins wherever the host honours it. The stub guarantees the old address
+    never 404s even where it does not, so no ranking page is lost to a dead link.
+    """
+    t = html.escape(title)
+    u = html.escape(new_url, quote=True)
+    write_html(DIST_DIR / rel_dir / "index.html",
+               f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{t} | Wash4You</title>'
+               f'<link rel="canonical" href="{u}"><meta http-equiv="refresh" content="0; url={u}"></head>'
+               f'<body><p>This page has moved to <a href="{u}">{t}</a>.</p>'
+               f'<script>location.replace({json.dumps(new_url)})</script></body></html>')
 
 
 def build() -> None:
@@ -582,6 +728,7 @@ def build() -> None:
 
     # Load data
     site = load_json(DATA_DIR / "site.json")
+    site["locations"] = load_stores(DATA_DIR / "stores.json")
     home = load_json(DATA_DIR / "home.json")
     about = load_json(DATA_DIR / "about.json")
     services = load_json(DATA_DIR / "services.json")
@@ -928,28 +1075,10 @@ def build() -> None:
         "depth": 1,
     }))
 
-    # Pricing by area — same rate list, one page per Gurugram area for local
-    # SEO. Prices are identical; only the framing and canonical differ.
-    for a in site.get("pricing_areas", []):
-        pages_to_build.append((
-            f"pricing/{a['slug']}/index.html",
-            "page-pricing.html",
-            {
-                "meta": {
-                    "title": f"Laundry & Dry-Clean Prices in {a['label']} — Wash4You",
-                    "description": (
-                        f"Transparent item-wise laundry and dry-cleaning rates for {a['label']}, "
-                        f"Gurugram. Free doorstep pickup and delivery. GST extra."
-                    ),
-                    "canonical": f"{site['urls']['base']}/pricing/{a['slug']}/",
-                },
-                "pricing": pricing,
-                "area": a,
-                "depth": 2,
-            }
-        ))
+    # Pricing by area used to emit ten near-identical /pricing/<area>/ pages.
+    # They were removed (301 -> /pricing/ in .htaccess); the area picker on
+    # /pricing/ and the nav use ?location=<slug> on the single page instead.
 
-    # Packages
     pages_to_build.append(("packages/index.html", "page-packages.html", {
         "meta": packages["meta"],
         "packages": packages,
@@ -1069,10 +1198,12 @@ def build() -> None:
         _others.sort(key=lambda p: p["category"] != _post["category"])  # stable: keeps date order
         pages_to_build.append((_rel, "page-blog-post.html", {
             "meta": {
-                "title": _post["title"],
+                # `meta_title` (front matter) is the search/social title; the
+                # visible H1 stays the post's own `title`.
+                "title": _post["meta_title"] or _post["title"],
                 "description": _post["meta_description"],
                 "canonical": _post["url"],
-                "og_title": _post["title"],
+                "og_title": fit_title(_post["meta_title"] or _post["title"]),
                 "og_description": _post["meta_description"],
                 "og_image": _post["image"] or "images/og-share.jpg",
                 "og_type": "article",
@@ -1185,6 +1316,7 @@ def build() -> None:
             for s in entry.get("nearby", []) if s in area_by_slug
         ]
         area["store"] = stores_by_id.get(entry.get("nearest_store"))
+        area["store_page"] = stores_by_id.get(entry.get("store_id"))  # set only on a store's own page
         area["emphasis"] = [
             services_by_slug[s] for s in entry.get("service_emphasis", [])
             if s in services_by_slug
@@ -1211,6 +1343,37 @@ def build() -> None:
     # and different registry, because the honest claim is different: these are
     # areas we will travel to, not places we have a shop in. Nothing here
     # renders a nearest store, a local address or a LocalBusiness schema.
+    # Store page for the Delhi store (Vasant Vihar). The three Gurugram stores
+    # are ordinary area pages (area-pages.json -> store_id); this one has no
+    # Gurugram locality copy, so it uses the lean page-store.html template.
+    _vv = stores_by_id["vasant-vihar"]
+    _vv_url = _vv["page"].strip("/")
+    pages_to_build.append((
+        f"{_vv_url}/index.html",
+        "page-store.html",
+        {
+            "meta": {
+                "title": "Dry Cleaners in Vasant Vihar, Delhi | Wash4You Store",
+                "description": ("Wash4You store in Vasant Vihar, New Delhi. Drop off dry cleaning and laundry "
+                                "in store or book a free doorstep pickup. See the address and call us."),
+                "canonical": f"{site['urls']['base']}/{_vv_url}/",
+            },
+            "store": _vv,
+            "page": {
+                "h1": "Wash4You Vasant Vihar: Dry Cleaning & Laundry Store",
+                "lede": (f"Our Vasant Vihar store is at {_vv['street']}, {_vv['city']} {_vv['postal_code']}. "
+                         "Drop your clothes off in store, or book a free pickup and we will collect from your door."),
+                "nearby": [{"label": n, "url": u + "/"} for n, u in [
+                    ("Vasant Kunj", "laundry-service-vasant-kunj-delhi"),
+                    ("Saket", "laundry-service-saket-delhi"),
+                    ("Hauz Khas", "laundry-service-hauz-khas-delhi"),
+                    ("Malviya Nagar", "laundry-service-malviya-nagar-delhi"),
+                ]],
+            },
+            "depth": 1,
+        }
+    ))
+
     coverage_by_slug = {c["slug"]: c for c in coverage_pages}
     for hub in coverage_hubs:
         hub["all_links"] = [
@@ -1246,6 +1409,9 @@ def build() -> None:
                     "title": entry["meta_title"],
                     "description": entry["meta_description"],
                     "canonical": f"{site['urls']['base']}/{entry['slug']}/",
+                    # indexable: false in coverage-pages.json -> noindex + out of
+                    # the sitemap (thin, near-duplicate page until rewritten).
+                    **({} if entry.get("indexable", True) else {"robots": "noindex, follow"}),
                 },
                 "area": area,
                 "services": services,
@@ -1330,6 +1496,7 @@ def build() -> None:
 
     # Render all pages
     template_cache = {}
+    page_hash: dict[str, str] = {}
     for rel_path, template_name, context in pages_to_build:
         template = template_cache.get(template_name)
         if template is None:
@@ -1396,6 +1563,12 @@ def build() -> None:
                                     edit=EDIT_MODE, layout=studio_layout, blocks=studio_blocks, styles=studio_styles)
         if seo_pages and template_name != "page-pricing-print.html":
             rendered = seo_overrides.apply(rendered, rel_path, seo_pages, site["urls"]["base"])
+        rendered = add_img_dimensions(rendered, (DIST_DIR / rel_path).parent)
+        if template_name != "page-pricing-print.html":
+            rendered = add_tracking_hooks(rendered)
+        # Fingerprint for sitemap <lastmod>: the page as rendered, minus the
+        # per-build ?v= cache-buster, so only a real content change moves it.
+        page_hash[rel_path] = hashlib.sha1(re.sub(r"\?v=\d{14}", "", rendered).encode("utf-8")).hexdigest()
         write_html(DIST_DIR / rel_path, rendered)
         print(f"Built: {rel_path}")
 
@@ -1403,17 +1576,15 @@ def build() -> None:
     if ESBUILD_BIN.exists():
         bundle_css(DIST_DIR / "assets" / "css")
 
-    # Old service URLs -> new ones. Static hosting has no 301s, so leave a
-    # canonical + meta-refresh stub at each old path (kept out of the sitemap).
-    for svc in services["services"]:
-        new_url = f"{site['urls']['base']}/services/{svc['slug']}{SERVICE_SLUG_SUFFIX}/"
-        write_html(DIST_DIR / "services" / svc["slug"] / "index.html",
-                   '<!doctype html><html lang="en"><head><meta charset="utf-8">'
-                   f'<title>{html.escape(svc["name"])} – Wash4You</title>'
-                   f'<link rel="canonical" href="{new_url}">'
-                   f'<meta http-equiv="refresh" content="0; url={new_url}">'
-                   '<meta name="robots" content="noindex,follow"></head>'
-                   f'<body><a href="{new_url}">{html.escape(svc["name"])}</a></body></html>')
+    # Moved URLs. Each is a 301 in .htaccess AND a redirect stub page here, so the old address keeps
+    # working (and keeps passing its ranking to the new one) even where the host ignores .htaccess.
+    # None of these is in the sitemap.
+    _base = site["urls"]["base"]
+    for svc in services["services"]:        # /services/<slug>/ -> /services/<slug>-best-premium-drycleaning-service/
+        write_redirect_stub(f"services/{svc['slug']}", f"{_base}/services/{svc['slug']}{SERVICE_SLUG_SUFFIX}/", svc["name"])
+    for a in site.get("pricing_areas", []):  # /pricing/<area>/ repeated /pricing/ with a different heading
+        write_redirect_stub(f"pricing/{a['slug']}", f"{_base}/pricing/", f"Prices in {a['label']}")
+    write_redirect_stub("best-dryclean-near-me", f"{_base}/best-dryclean-in-gurgaon/", "Best Dry Cleaning in Gurgaon")
 
     # /book-pickup/ was briefly a page of its own. Booking now lives on the external
     # booking page; this keeps the old address working (kept out of the sitemap).
@@ -1425,29 +1596,66 @@ def build() -> None:
                f'<body><p>Opening the Wash4You booking page… <a href="{_book}">Tap here if nothing happens</a>.</p>'
                f'<script>location.replace({json.dumps(_book)})</script></body></html>')
 
-    # Sitemap, derived from the page registry so it can never drift out of
-    # sync with what was actually built.
+    # Sitemaps, derived from the page registry so they can never drift out of
+    # sync with what was actually built: /sitemap.xml is an index pointing at
+    # six themed files under /sitemaps/. noindex pages, redirects and the 404
+    # are left out.
     base = site["urls"]["base"]
-    priorities = [("index.html", "1.0"), ("services/", "0.9"), ("products/", "0.85"), ("pricing/", "0.8")]
-    urls = []
-    for rel_path, _tpl, _ctx in pages_to_build:
+    store_paths = {loc["page"].strip("/") + "/index.html" for loc in site["locations"] if loc.get("page")}
+    SITEMAP_GROUP = {
+        "page-home.html": "core", "page-about.html": "core", "page-contact.html": "core",
+        "page-locate-us.html": "core", "page-pricing.html": "core", "page-packages.html": "core",
+        "page-overview.html": "core", "page-landing.html": "core", "page-steam-iron.html": "core",
+        "page-policy.html": "core",
+        "page-services-list.html": "services", "page-service-detail.html": "services", "page-matrix.html": "services",
+        "page-location.html": "areas", "page-coverage.html": "areas", "page-coverage-hub.html": "areas",
+        "page-product-detail.html": "products",
+        "page-blog-list.html": "blog", "page-blog-post.html": "blog",
+    }
+    # <lastmod>: a page's date only moves when its rendered content changes.
+    # (git history is not usable for this: CI checks out one commit, so every
+    # page would get the same date.) The fingerprints live in seo/lastmod.json,
+    # which the publish workflow commits along with the rebuilt site.
+    lastmod_file = ROOT.parent / "seo" / "lastmod.json"
+    lastmod = load_json(lastmod_file) if lastmod_file.exists() else {}
+    today = datetime.now().strftime("%Y-%m-%d")
+    groups: dict[str, list] = {k: [] for k in ("core", "services", "stores", "areas", "products", "blog")}
+    for rel_path, tpl, ctx in pages_to_build:
         if rel_path in ("404.html", "pricing-print.html"):
             continue
+        if (ctx.get("meta") or {}).get("robots", "").startswith("noindex"):
+            continue
         path = rel_path[: -len("index.html")] if rel_path.endswith("index.html") else rel_path
-        loc = f"{base}/{path}"
-        prio = "0.7"
-        for prefix, p in priorities:
-            if rel_path == prefix or path.startswith(prefix):
-                prio = p
-                break
-        urls.append((loc, prio))
+        group = "stores" if rel_path in store_paths else SITEMAP_GROUP.get(tpl)
+        if group is None:
+            print(f"WARNING: no sitemap group for template {tpl} ({rel_path}); filed under core", file=sys.stderr)
+            group = "core"
+        rec = lastmod.get(path)
+        if not rec or rec.get("h") != page_hash[rel_path]:
+            rec = {"h": page_hash[rel_path], "d": today}
+            lastmod[path] = rec
+        groups[group].append((f"{base}/{path}", rec["d"]))
+    if not EDIT_MODE:
+        live = {p: lastmod[p] for p in {(r[: -len("index.html")] if r.endswith("index.html") else r) for r in page_hash} if p in lastmod}
+        lastmod_file.parent.mkdir(exist_ok=True)
+        lastmod_file.write_text(json.dumps(live, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
-    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
-               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for loc, prio in urls:
-        sitemap.append(f"  <url><loc>{html.escape(loc)}</loc><priority>{prio}</priority></url>")
-    sitemap.append("</urlset>")
-    (DIST_DIR / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8")
+    (DIST_DIR / "sitemaps").mkdir(exist_ok=True)
+    index = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    urls = []
+    for name, items in groups.items():
+        items.sort()
+        body = ['<?xml version="1.0" encoding="UTF-8"?>',
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        body += [f"  <url><loc>{html.escape(loc)}</loc><lastmod>{d}</lastmod></url>" for loc, d in items]
+        body.append("</urlset>")
+        (DIST_DIR / "sitemaps" / f"{name}.xml").write_text("\n".join(body) + "\n", encoding="utf-8")
+        newest = max((d for _l, d in items), default=today)
+        index.append(f"  <sitemap><loc>{base}/sitemaps/{name}.xml</loc><lastmod>{newest}</lastmod></sitemap>")
+        urls += items
+    index.append("</sitemapindex>")
+    (DIST_DIR / "sitemap.xml").write_text("\n".join(index) + "\n", encoding="utf-8")
 
     (DIST_DIR / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8"
@@ -1462,8 +1670,7 @@ def build() -> None:
     (menu_dir / "index.html").write_text(
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<title>Book your pickup | Wash4You</title><meta name="robots" content="noindex">'
-        f'<meta http-equiv="refresh" content="0; url={target}">'
-        f'<link rel="canonical" href="{target}"></head><body>'
+        f'<meta http-equiv="refresh" content="0; url={target}"></head><body>'
         f'<p>Opening the Wash4You booking app\u2026 <a href="{target}">Tap here if nothing happens</a>.</p>'
         f'<script>location.replace("{target}")</script></body></html>', encoding="utf-8")
 

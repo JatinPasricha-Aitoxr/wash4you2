@@ -1,7 +1,7 @@
 {
   "_source": "Central registry for the /laundry-service-*/ local-SEO area pages. One entry per published area page. Every area here must also appear in the Gurugram coverage list in areas.json — this file never invents a locality. build.py loops over `areas` and renders one page per entry with templates/page-location.html.",
   "_content_note": "Areas carrying a `content_slug` take their long-form copy (h1, lede, body, local_notes, faqs, meta) from src/data/generated/localities.json, which is where the original ten pages' authored copy already lives. Newer areas carry that copy inline here. Both paths render through the same template — there is only one area page system. The 48 later Gurugram localities added in the area-pages-seo-expansion pass carry their copy inline here.",
-  "_fields": "name, slug (live URL folder), content_slug (optional), city, state, character, customer_profile, garment_focus, pickup_notes, service_emphasis (service slugs from services.json), nearest_store (id from site.json locations), nearby (slugs of other areas in this file), meta_title, meta_description, h1, lede, body, local_notes, faqs, keywords.",
+  "_fields": "name, slug (live URL folder), content_slug (optional), city, state, character, customer_profile, garment_focus, pickup_notes, service_emphasis (service slugs from services.json), nearest_store (id from stores.json), store_id (set only on a store's own page: turns on the store block + DryCleaningOrLaundry schema), nearby (slugs of other areas in this file), meta_title, meta_description, h1, lede, body, local_notes, faqs, keywords.",
   "areas": [
     {
       "name": "Sushant Lok",
@@ -19,7 +19,7 @@
         "steam-ironing",
         "curtains-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-43",
         "laundry-service-mg-road",
@@ -27,7 +27,8 @@
         "laundry-service-sushant-lok-2",
         "laundry-service-south-city",
         "laundry-service-golf-course-road"
-      ]
+      ],
+      "store_id": "sushant-lok"
     },
     {
       "name": "Sector 49",
@@ -45,7 +46,7 @@
         "blanket-quilt-cleaning",
         "sofa-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-50",
         "laundry-service-sector-46",
@@ -53,7 +54,8 @@
         "laundry-service-sohna-road",
         "laundry-service-sector-45",
         "laundry-service-sector-56"
-      ]
+      ],
+      "store_id": "sector-49"
     },
     {
       "name": "Cyber City",
@@ -71,7 +73,7 @@
         "shoe-cleaning",
         "bag-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-udyog-vihar",
         "laundry-service-dlf-phase-2",
@@ -97,7 +99,7 @@
         "shoe-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-cyber-city",
         "laundry-service-dlf-phase-2",
@@ -123,7 +125,7 @@
         "sofa-cleaning",
         "leather-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-dlf-phase-5",
         "laundry-service-sushant-lok",
@@ -149,7 +151,7 @@
         "sofa-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sohna-road",
         "laundry-service-sector-65",
@@ -175,7 +177,7 @@
         "premium-dry-cleaning",
         "linen-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-49",
         "laundry-service-golf-course-extension",
@@ -201,7 +203,7 @@
         "bag-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-mg-road",
         "laundry-service-sushant-lok",
@@ -227,7 +229,7 @@
         "blanket-quilt-cleaning",
         "carpet-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-udyog-vihar",
         "laundry-service-sector-14",
@@ -253,7 +255,7 @@
         "eco-friendly-laundry",
         "shoe-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-gurugram-sector-29",
         "laundry-service-sushant-lok",
@@ -278,7 +280,7 @@
         "sofa-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-dlf-phase-2",
         "laundry-service-mg-road",
@@ -296,7 +298,7 @@
         "Mostly plotted houses and builder floors — collections are made at the gate or the flat door, not at a society desk.",
         "Curtain and upholstery jobs are booked as a day rather than a slot, because panels have to be taken down before we can carry them and rehung after they come back.",
         "Carpets, rugs and sofa covers are counted piece by piece at pickup and covered by a written receipt.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009."
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009."
       ],
       "faqs": [
         {
@@ -348,7 +350,7 @@
         "premium-dry-cleaning",
         "shoe-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-cyber-city",
         "laundry-service-dlf-phase-3",
@@ -419,7 +421,7 @@
         "premium-dry-cleaning",
         "blanket-quilt-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-dlf-phase-5",
         "laundry-service-golf-course-road",
@@ -490,7 +492,7 @@
         "bag-cleaning",
         "curtains-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-golf-course-road",
         "laundry-service-dlf-phase-4",
@@ -561,7 +563,7 @@
         "linen-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sushant-lok",
         "laundry-service-sector-57",
@@ -628,7 +630,7 @@
         "carpet-cleaning",
         "curtains-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-49",
         "laundry-service-sushant-lok",
@@ -699,7 +701,7 @@
         "sofa-cleaning",
         "eco-friendly-laundry"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-52",
         "laundry-service-sector-53",
@@ -770,7 +772,7 @@
         "wet-cleaning",
         "linen-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-cyber-city",
         "laundry-service-dlf-phase-2",
@@ -841,7 +843,7 @@
         "bag-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-dlf-phase-3",
         "laundry-service-cyber-city",
@@ -912,7 +914,7 @@
         "premium-dry-cleaning",
         "blanket-quilt-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-15",
         "laundry-service-gurugram-sector-29",
@@ -978,7 +980,7 @@
         "steam-ironing",
         "curtains-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-14",
         "laundry-service-gurugram-sector-29",
@@ -1049,7 +1051,7 @@
         "steam-ironing",
         "shoe-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sushant-lok",
         "laundry-service-gurugram-sector-29",
@@ -1062,9 +1064,9 @@
       "meta_description": "Wash4You's main store is in Sector 43, Gurugram. Walk in to the Vyapar Kendra counter or book free doorstep pickup — the shortest run we make.",
       "h1": "Laundry & Dry Cleaning in Sector 43, Gurugram",
       "lede": "Sector 43 is where our main counter is. The Vyapar Kendra shop in Sushant Lok Phase I sits inside this sector, so you can walk in with an armful of clothes or have us collect from your door — both are free.",
-      "body": "## The one area where you can just walk in\n\nMost of Gurugram is served by pickup because that is what a laundry customer actually wants. Sector 43 is the exception, because our counter is here: **Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009.** If you would rather hand a coat over in person, ask about a stain face to face, or collect something yourself on the way home, this is the sector where that is easy.\n\nDoorstep pickup still works exactly the same way and is still free. It is simply the shortest run we make, which is useful when you need a fast turnaround or you have decided at 9pm that tomorrow's shirt is not going to make it.\n\n## Everything, because everything is here\n\nBeing the home sector, this is where we handle the widest spread: weekly family wash and ironing, formal and festive dry cleaning, shoes and bags, curtains and upholstery, quilts and woollens by season. If you want a view on something unusual before committing to it, bring it to the counter — being able to look at a fabric and a stain in person is genuinely more useful than a description over the phone.\n\nEvery order is counted with you, packed separately from every other customer's, and receipted in writing at pickup, whether it came in through the door or off a doorstep.\n\nCall or WhatsApp **+91 63 67 600 500**.",
+      "body": "## The one area where you can just walk in\n\nMost of Gurugram is served by pickup because that is what a laundry customer actually wants. Sector 43 is the exception, because our counter is here: **Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009.** If you would rather hand a coat over in person, ask about a stain face to face, or collect something yourself on the way home, this is the sector where that is easy.\n\nDoorstep pickup still works exactly the same way and is still free. It is simply the shortest run we make, which is useful when you need a fast turnaround or you have decided at 9pm that tomorrow's shirt is not going to make it.\n\n## Everything, because everything is here\n\nBeing the home sector, this is where we handle the widest spread: weekly family wash and ironing, formal and festive dry cleaning, shoes and bags, curtains and upholstery, quilts and woollens by season. If you want a view on something unusual before committing to it, bring it to the counter — being able to look at a fabric and a stain in person is genuinely more useful than a description over the phone.\n\nEvery order is counted with you, packed separately from every other customer's, and receipted in writing at pickup, whether it came in through the door or off a doorstep.\n\nCall or WhatsApp **+91 63 67 600 500**.",
       "local_notes": [
-        "Our main store is in this sector: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009.",
+        "Our main store is in this sector: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009.",
         "Walk-in drop-off and collection are both available here — the only Gurugram sector where that is the default rather than the exception.",
         "Shortest pickup run we make, which helps when a turnaround is tight.",
         "Widest service spread, from weekly wash to shoes, bags, curtains and upholstery.",
@@ -1073,7 +1075,7 @@
       "faqs": [
         {
           "q": "Where exactly is your Sector 43 shop?",
-          "a": "Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009. Call +91 63 67 600 500 if you need directions."
+          "a": "Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram 122009. Call +91 63 67 600 500 if you need directions."
         },
         {
           "q": "Can I drop clothes off instead of booking a pickup?",
@@ -1120,7 +1122,7 @@
         "shoe-cleaning",
         "blanket-quilt-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-46",
         "laundry-service-sector-47",
@@ -1191,7 +1193,7 @@
         "linen-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-45",
         "laundry-service-sector-47",
@@ -1262,7 +1264,7 @@
         "sofa-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-46",
         "laundry-service-sector-49",
@@ -1333,7 +1335,7 @@
         "blanket-quilt-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-49",
         "laundry-service-sector-51",
@@ -1404,7 +1406,7 @@
         "wet-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-50",
         "laundry-service-sector-49",
@@ -1474,7 +1476,7 @@
         "sofa-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-ardee-city",
         "laundry-service-sector-51",
@@ -1545,7 +1547,7 @@
         "curtains-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-golf-course-road",
         "laundry-service-dlf-phase-5",
@@ -1616,7 +1618,7 @@
         "blanket-quilt-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-56",
         "laundry-service-sector-53",
@@ -1687,7 +1689,7 @@
         "premium-dry-cleaning",
         "linen-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-57",
         "laundry-service-sector-55",
@@ -1754,7 +1756,7 @@
         "shoe-cleaning",
         "wet-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-56",
         "laundry-service-sushant-lok-2",
@@ -1764,7 +1766,7 @@
         "laundry-service-sohna-road"
       ],
       "meta_title": "Laundry Service in Sector 57, Gurugram | Wash4You",
-      "meta_description": "Laundry, ironing and sneaker cleaning in Sector 57, Gurugram.",
+      "meta_description": "Laundry, ironing and sneaker cleaning in Sector 57, Gurugram. Free doorstep pickup and delivery, and every order counted and receipted separately.",
       "h1": "Laundry & Dry Cleaning in Sector 57, Gurugram",
       "lede": "Sector 57 is shared-flat territory — three tenants, three laundry bags, one front door. We count and pack each order separately, collect free, and do not mind that the orders are small.",
       "body": "## The shared-flat problem\n\nThe single most common complaint we hear from this catchment has nothing to do with cleaning. It is that clothes came back mixed, or that one person's order was used to settle another person's bill. Both are avoidable with process rather than goodwill.\n\nEach person books their own order. It is counted with that person at the door, packed separately from every other customer's order in the building and in the city, and covered by a written receipt at pickup. Three flatmates get three orders back. That is it.\n\nThe orders themselves are typically small and frequent — five or six shirts mid-week rather than a weekend pile — and that is fine. ## Shirts, sneakers and the occasional emergency\n\nWashing and pressing office shirts properly is the bulk of the work: collars, cuffs, and the antiperspirant build-up that yellows white shirts from the inside. Sneakers are the other standing request in a young catchment, and mesh, canvas, leather and suede each take a different treatment — a suede pair cleaned like canvas is a ruined pair.\n\nAnd for the genuinely soiled items, wet cleaning is often a better answer than a solvent. We will tell you which a garment needs rather than defaulting to the more expensive one.\n\nPickup and delivery are free. Call or WhatsApp **+91 63 67 600 500**.",
@@ -1825,7 +1827,7 @@
         "eco-friendly-laundry",
         "mattress-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-golf-course-extension",
         "laundry-service-sector-57",
@@ -1896,7 +1898,7 @@
         "premium-dry-cleaning",
         "linen-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-14",
         "laundry-service-sector-15",
@@ -1963,7 +1965,7 @@
         "blanket-quilt-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-22",
         "laundry-service-palam-vihar",
@@ -1981,7 +1983,7 @@
         "Plotted houses and builder floors — we collect at the gate or the flat door, never from a society desk.",
         "Bedding and woollens run heavy from November onwards; booking a week before the cold sets in saves waiting.",
         "Every piece is counted with you at the door and covered by a written receipt before it leaves.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2033,7 +2035,7 @@
         "premium-dry-cleaning",
         "curtains-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-21",
         "laundry-service-sector-31",
@@ -2051,7 +2053,7 @@
         "Owner-occupied houses with tenants upstairs are common — we take separate orders from separate floors of the same address if that is how the house works.",
         "Curtain jobs are booked as a day, because panels have to be taken down before we can carry them.",
         "Sarees, lehengas and heavy embroidery are logged individually on the receipt, not as a bundle.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2103,7 +2105,7 @@
         "shoe-cleaning",
         "eco-friendly-laundry"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-22",
         "laundry-service-sector-40",
@@ -2121,7 +2123,7 @@
         "Central location means we can usually move a collection to another day or a later hour at short notice.",
         "Plotted-house and builder-floor orders from the same street are counted and receipted separately.",
         "Shoes and bags are cleaned by hand and by material, and are listed individually rather than as a bundle.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2173,7 +2175,7 @@
         "sofa-cleaning",
         "curtains-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-43",
         "laundry-service-sector-31",
@@ -2191,7 +2193,7 @@
         "One of the shortest runs we do — a forgotten item can often be picked up the same visit if you call while the van is still in the area.",
         "Fixed upholstery and removable covers are different jobs; say which you have when booking so the right team comes.",
         "Curtains are booked as an agreed day, not a time slot, because panels must come down first.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2243,7 +2245,7 @@
         "linen-cleaning",
         "leather-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-golf-course-road",
         "laundry-service-sector-53",
@@ -2261,7 +2263,7 @@
         "Collections happen at a tower lobby, a security desk or a house door depending on where you live — say which when you book.",
         "Suits, blazers and lined garments are dry-cleaned and form-pressed, never washed.",
         "Leather items are assessed in person at pickup before we commit to what can be done with them.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2313,7 +2315,7 @@
         "blanket-quilt-cleaning",
         "wet-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-5",
         "laundry-service-sector-7",
@@ -2331,7 +2333,7 @@
         "Where a lane is too narrow, the van parks at the entrance and the driver walks in — the count still happens at your door.",
         "Collections are booked as a day rather than a tight time slot, because traffic near the old city is unpredictable.",
         "Thick razais and blankets are returned only once fully dry, even if that means an extra day.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2383,7 +2385,7 @@
         "shoe-cleaning",
         "blanket-quilt-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-4",
         "laundry-service-sector-7",
@@ -2400,7 +2402,7 @@
       "local_notes": [
         "Tenants and owners at the same address are booked, counted and billed as separate orders.",
         "Lanes are often parked solid, so we give you a day and the driver walks in from where the van fits.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2452,7 +2454,7 @@
         "linen-cleaning",
         "carpet-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-4",
         "laundry-service-sector-5",
@@ -2470,7 +2472,7 @@
         "Shop-and-house addresses are common — tell us which door to use and we will use the same one every time.",
         "Frequent press-only orders are normal here; you do not have to send clothes for washing to have them ironed.",
         "Rugs and carpets are returned only once fully dry, which can mean an extra day.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2505,7 +2507,8 @@
         "linen cleaning Sector 7",
         "laundry pickup Sector 7 Gurugram",
         "dry cleaning Sector 7 Gurgaon"
-      ]
+      ],
+      "store_id": "sector-7"
     },
     {
       "name": "Sector 9",
@@ -2522,7 +2525,7 @@
         "steam-ironing",
         "mattress-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-10",
         "laundry-service-sector-7",
@@ -2540,7 +2543,7 @@
         "Mattress cleaning is done in your home, so nothing has to be carried down a narrow staircase — give us sizes and quantity when booking.",
         "Flag school uniforms at pickup and they are handled as priority pieces.",
         "Winter bedding is collected in bulk from November; expect a longer turn on thick razais because of drying.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2592,7 +2595,7 @@
         "curtains-cleaning",
         "sofa-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-9",
         "laundry-service-sector-12",
@@ -2609,7 +2612,7 @@
       "local_notes": [
         "Give us the gate or door you actually use — several addresses here have more than one, and we will stick to the one you name.",
         "Curtain and sofa-cover jobs are booked as an agreed day, since panels and covers must come off first.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2661,7 +2664,7 @@
         "linen-cleaning",
         "shoe-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sector-10",
         "laundry-service-sector-9",
@@ -2678,7 +2681,7 @@
       "local_notes": [
         "The driver calls before setting off for your lane, since parking here is unpredictable.",
         "We will not collect a bag left outside a door or passed over by a neighbour; the count needs you present.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2730,7 +2733,7 @@
         "eco-friendly-laundry",
         "blanket-quilt-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-sadar-bazar",
         "laundry-service-sector-4",
@@ -2748,7 +2751,7 @@
         "The van parks on the nearest wide road and the driver walks the lane; counting still happens at your door.",
         "Bookings are given as a day with a call before we set off, not as a fixed time slot.",
         "Zari, embroidery and heavy occasion wear are listed individually on the receipt and checked for loose work before collection.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2800,7 +2803,7 @@
         "wet-cleaning",
         "linen-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-shivaji-nagar",
         "laundry-service-sector-12",
@@ -2817,7 +2820,7 @@
       "local_notes": [
         "We count only with you present — bags left outside a room or passed on by someone else are not accepted.",
         "Bookings are a day, with a call from the driver before he starts towards your lane.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2865,7 +2868,7 @@
         "blanket-quilt-cleaning",
         "curtains-cleaning"
       ],
-      "nearest_store": "vyapar-kendra",
+      "nearest_store": "sushant-lok",
       "nearby": [
         "laundry-service-rajiv-nagar",
         "laundry-service-jacobpura",
@@ -2883,7 +2886,7 @@
         "Drying is the local problem, not washing — items are returned only when fully dry, even if it adds a day.",
         "Press-only orders are common and welcome; say so at pickup so the bag is not sent to the wash line.",
         "Owners and tenants at the same address are collected as separate orders with separate receipts.",
-        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Shushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
+        "Nearest walk-in counter: Wash4You Vyapar Kendra, Gate No. 3, Shop No. 180, GF Sushant, Vyapar Kendra Road, Block C, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122009"
       ],
       "faqs": [
         {
@@ -2935,7 +2938,7 @@
         "premium-dry-cleaning",
         "blanket-quilt-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-59",
         "laundry-service-sector-60",
@@ -3005,7 +3008,7 @@
         "premium-dry-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-58",
         "laundry-service-sector-60",
@@ -3075,7 +3078,7 @@
         "eco-friendly-laundry",
         "shoe-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-59",
         "laundry-service-sector-61",
@@ -3145,7 +3148,7 @@
         "shoe-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-62",
         "laundry-service-sector-60",
@@ -3211,7 +3214,7 @@
         "blanket-quilt-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-61",
         "laundry-service-sector-63",
@@ -3281,7 +3284,7 @@
         "curtains-cleaning",
         "eco-friendly-laundry"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-62",
         "laundry-service-sector-64",
@@ -3351,7 +3354,7 @@
         "steam-ironing",
         "eco-friendly-laundry"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-63",
         "laundry-service-sector-66",
@@ -3417,7 +3420,7 @@
         "premium-dry-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-67",
         "laundry-service-sector-64",
@@ -3487,7 +3490,7 @@
         "eco-friendly-laundry",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-66",
         "laundry-service-sector-68",
@@ -3557,7 +3560,7 @@
         "curtains-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-69",
         "laundry-service-sector-67",
@@ -3627,7 +3630,7 @@
         "linen-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-68",
         "laundry-service-sector-70",
@@ -3697,7 +3700,7 @@
         "eco-friendly-laundry",
         "wet-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-69",
         "laundry-service-sector-71",
@@ -3767,7 +3770,7 @@
         "premium-dry-cleaning",
         "linen-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-70",
         "laundry-service-sector-72",
@@ -3837,7 +3840,7 @@
         "steam-ironing",
         "curtains-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-71",
         "laundry-service-sector-73",
@@ -3907,7 +3910,7 @@
         "bag-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-72",
         "laundry-service-sector-74",
@@ -3977,7 +3980,7 @@
         "linen-cleaning",
         "sofa-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-73",
         "laundry-service-sector-75",
@@ -4047,7 +4050,7 @@
         "premium-dry-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-74",
         "laundry-service-sector-76",
@@ -4117,7 +4120,7 @@
         "blanket-quilt-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-75",
         "laundry-service-sector-77",
@@ -4187,7 +4190,7 @@
         "mattress-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-76",
         "laundry-service-sector-78",
@@ -4257,7 +4260,7 @@
         "blanket-quilt-cleaning",
         "wet-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-77",
         "laundry-service-sector-79",
@@ -4327,7 +4330,7 @@
         "eco-friendly-laundry",
         "linen-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-78",
         "laundry-service-sector-80",
@@ -4397,7 +4400,7 @@
         "accessories-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-79",
         "laundry-service-sector-81",
@@ -4467,7 +4470,7 @@
         "linen-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-82",
         "laundry-service-sector-83",
@@ -4537,7 +4540,7 @@
         "eco-friendly-laundry",
         "blanket-quilt-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-81",
         "laundry-service-sector-83",
@@ -4603,7 +4606,7 @@
         "shoe-cleaning",
         "bag-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-82",
         "laundry-service-sector-84",
@@ -4673,7 +4676,7 @@
         "shoe-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-83",
         "laundry-service-sector-85",
@@ -4743,7 +4746,7 @@
         "linen-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-84",
         "laundry-service-sector-86",
@@ -4813,7 +4816,7 @@
         "steam-ironing",
         "linen-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-85",
         "laundry-service-sector-87",
@@ -4883,7 +4886,7 @@
         "shoe-cleaning",
         "accessories-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-86",
         "laundry-service-sector-88",
@@ -4949,7 +4952,7 @@
         "eco-friendly-laundry",
         "linen-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-87",
         "laundry-service-sector-89",
@@ -5019,7 +5022,7 @@
         "curtains-cleaning",
         "eco-friendly-laundry"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-88",
         "laundry-service-sector-90",
@@ -5089,7 +5092,7 @@
         "bag-cleaning",
         "premium-dry-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-89",
         "laundry-service-sector-91",
@@ -5159,7 +5162,7 @@
         "linen-cleaning",
         "wet-cleaning"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-90",
         "laundry-service-sector-92",
@@ -5229,7 +5232,7 @@
         "blanket-quilt-cleaning",
         "steam-ironing"
       ],
-      "nearest_store": "arcadia",
+      "nearest_store": "sector-49",
       "nearby": [
         "laundry-service-sector-91",
         "laundry-service-sector-90",

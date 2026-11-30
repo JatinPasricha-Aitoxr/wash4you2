@@ -1,14 +1,36 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
+  <script>
+    /* One address per page. The host serves www.wash4you.in, /index.html and //path/ as separate copies of
+       every page (the .htaccess redirects are not applied there), so send visitors and crawlers that run
+       scripts to the canonical form. The <link rel="canonical"> below covers the rest. */
+    (function () {
+      var l = location, p = l.pathname.replace(/\/{2,}/g, '/').replace(/index\.html$/, '');
+      if (l.hostname === 'www.wash4you.in' || p !== l.pathname)
+        l.replace(l.protocol + '//' + (l.hostname === 'www.wash4you.in' ? 'wash4you.in' : l.host) + p + l.search + l.hash);
+    })();
+  </script>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ESG0NW0S61"></script>
+  <!-- The queue is set up immediately so no event is lost, but the 196 KB library is
+       fetched only after the page has loaded, so it never competes with the CSS/fonts
+       that paint the hero (was the main cause of a slow mobile LCP). -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
     gtag('config', 'G-ESG0NW0S61');
+    (function(){
+      function load(){
+        if (window.__gtagLoaded) return; window.__gtagLoaded = 1;
+        var s = document.createElement('script'); s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-ESG0NW0S61';
+        document.head.appendChild(s);
+      }
+      function later(){ (window.requestIdleCallback || function(f){ setTimeout(f, 1); })(load, {timeout: 3000}); }
+      if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+      ['pointerdown','keydown','scroll'].forEach(function(e){ addEventListener(e, load, {once:true, passive:true}); });
+    })();
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -97,7 +119,12 @@
           "{{ site.social.facebook }}",
           "{{ site.social.instagram }}",
           "{{ site.social.linkedin }}",
-          "{{ site.social.youtube }}"
+          "{{ site.social.youtube }}"{% if site.social.apple_app %},
+          "{{ site.social.apple_app }}"{% endif %}
+        ],
+        "subOrganization": [
+          {% for loc in site.locations %}{ "@id": "{{ site.urls.base }}{{ loc.page }}#store" }{% if not loop.last %},{% endif %}
+          {% endfor %}
         ]
       },
       {
@@ -107,31 +134,8 @@
         "name": {{ site.brand.name | tojson }},
         "publisher": { "@id": "{{ site.urls.base }}/#organization" },
         "inLanguage": "en-IN"
-      },
-      {
-        "@type": "DryCleaningOrLaundry",
-        "@id": "{{ site.urls.base }}/#business",
-        "name": {{ site.brand.name | tojson }},
-        "url": "{{ site.urls.base }}/",
-        "telephone": {{ site.contact.phone_raw | tojson }},
-        "email": {{ site.contact.email | tojson }},
-        "image": "{{ site.urls.base }}/images/logo-wash4you.png",
-        "priceRange": "₹₹",
-        "parentOrganization": { "@id": "{{ site.urls.base }}/#organization" },
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": {{ site.locations[0].street | tojson }},
-          "addressLocality": "Gurugram",
-          "addressRegion": "Haryana",
-          "postalCode": {{ site.locations[0].postal_code | tojson }},
-          "addressCountry": "IN"
-        },
-        "areaServed": [
-          {% for a in (area_links or site.footer.areas) %}{ "@type": "Place", "name": {{ (a.label ~ ', Gurugram') | tojson }} }{% if not loop.last %},{% endif %}
-          {% endfor %}
-        ]
       }
-      {% block schema %}{% endblock %}
+            {% block schema %}{% endblock %}
     ]
   }
   </script>
@@ -341,7 +345,7 @@
     <div class="wrap">
       <div class="footer__grid">
         <div class="footer__brand">
-          <img src="{{ asset_path }}images/logo-white.png" alt="Wash4You" width="150" height="36"{{ cms('images/logo-white.png', 'file') }}>
+          <img src="{{ asset_path }}images/logo-white.png" alt="Wash4You" width="150" height="36" loading="lazy" decoding="async"{{ cms('images/logo-white.png', 'file') }}>
           <p{{ cms('site:brand.description') }}>{{ site.brand.description }}</p>
           <div class="footer__contact">
             <a href="{{ site.urls.phone }}">{{ ui('phone', 18) }} {{ site.contact.phone }}</a>
@@ -411,8 +415,7 @@
         <h3>Explore Wash4You</h3>
         <ul class="footer__explore-list">
           <li><a class="is-feature" href="{{ root_path }}wash4you-overview/">Wash4You at a Glance</a></li>
-          <li><a class="is-feature" href="{{ root_path }}best-dryclean-in-gurgaon/">Best Dryclean in Gurgaon</a></li>
-          <li><a class="is-feature" href="{{ root_path }}best-dryclean-near-me/">Best Dryclean Near Me</a></li>
+          <li><a class="is-feature" href="{{ root_path }}best-dryclean-in-gurgaon/">Best Dry Cleaning in Gurgaon</a></li>
           <li><a class="is-feature" href="{{ root_path }}pricing/#b2b">Wash4You for Business (B2B)</a></li>
           <li><a href="{{ root_path }}pricing/">Price List</a></li>
           <li><a href="{{ root_path }}packages/">Packages</a></li>
