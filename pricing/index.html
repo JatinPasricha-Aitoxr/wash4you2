@@ -43,7 +43,7 @@
   <link rel="preload" href="../assets/fonts/hanken-grotesk-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="../assets/images/hero-pricing.webp" fetchpriority="high">
 
-  <link rel="stylesheet" href="../assets/css/site.css?v=20261130171505">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261130173623">
 
   <script type="application/ld+json">
   {
@@ -429,19 +429,14 @@
         </div>
       </div>
       <div class="pricing-location">
-        <label class="pricing-location__label" for="pricing-location-select">Area</label>
+        <label class="pricing-location__label" for="pricing-location-select">Store</label>
         <div class="pricing-location__field">
-          <select id="pricing-location-select" class="pricing-location__select" aria-label="Choose a Gurgaon area">
-            <option value="cyber-city">Cyber City</option>
-            <option value="dlf-phase-3">DLF Phase 3</option>
-            <option value="golf-course-extension">Golf Course Extension</option>
-            <option value="golf-course-road">Golf Course Road</option>
-            <option value="mg-road">MG Road</option>
-            <option value="palam-vihar">Palam Vihar</option>
-            <option value="sector-29">Sector 29</option>
-            <option value="sector-49">Sector 49</option>
-            <option value="sohna-road">Sohna Road</option>
-            <option value="sushant-lok">Sushant Lok</option>
+          <select id="pricing-location-select" class="pricing-location__select" aria-label="Choose a store">
+            <option value="sector-43" data-city="gurgaon" data-short="Sector 43">Sector 43</option>
+            <option value="sector-49" data-city="gurgaon" data-short="Sector 49">Sector 49</option>
+            <option value="sector-7" data-city="gurgaon" data-short="Sector 7">Sector 7</option>
+            <option value="sector-37" data-city="gurgaon" data-short="Sector 37">Sector 37</option>
+            <option value="vasant-vihar" data-city="delhi" data-short="Vasant Vihar">Delhi - Vasant Vihar</option>
           </select>
           <span class="pricing-location__chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
         </div>
@@ -453,20 +448,22 @@
       on WhatsApp</a> for an exact quote.</p>
 
     <p class="gst-note" data-city-delhi-note hidden><strong>Delhi:</strong> our South Delhi stores launch in October. The rates below are Gurgaon rates; area-wise Delhi rates will be published at launch.</p>
-    <h2 class="pricing-location__heading">Prices for <span class="kw-text" data-location-name>Cyber City</span>, <span data-city-name>Gurgaon</span></h2>
+    <h2 class="pricing-location__heading">Prices for <span class="kw-text" data-location-name>Sector 43</span>, <span data-city-name>Gurgaon</span></h2>
     <script>
       (function () {
         var c = document.getElementById('pricing-city-select'), a = document.getElementById('pricing-location-select');
         if (!c || !a) return;
-        var gOpts = a.innerHTML, note = document.querySelector('[data-city-delhi-note]'), nm = document.querySelector('[data-city-name]');
-        function applyCity(city) {
-          var d = city === 'delhi';
-          c.value = city;
-          a.innerHTML = d ? '<option value="south-delhi">South Delhi</option>' : gOpts;
+        var note = document.querySelector('[data-city-delhi-note]'), nm = document.querySelector('[data-city-name]');
+        var opts = Array.prototype.slice.call(a.options);
+        // One list of stores. The store decides the city (and so the Delhi or Gurgaon rate list); picking a
+        // city jumps to that city's first store.
+        function apply() {
+          var o = a.options[a.selectedIndex], d = o && o.getAttribute('data-city') === 'delhi';
+          c.value = d ? 'delhi' : 'gurgaon';
           if (note) note.hidden = true;
           if (nm) nm.textContent = d ? 'Delhi' : 'Gurgaon';
           var l = document.querySelector('[data-location-name]');
-          if (l) l.textContent = a.options[a.selectedIndex].textContent;
+          if (l && o) l.textContent = o.getAttribute('data-short') || o.textContent;
           document.querySelectorAll('[data-pg]').forEach(function (el) { el.textContent = d ? el.dataset.pd : el.dataset.pg; });
           document.querySelectorAll('.price-card[data-amount-delhi]').forEach(function (card) {
             if (!card.dataset.amountGurgaon) { card.dataset.amountGurgaon = card.dataset.amount; card.dataset.priceGurgaon = card.dataset.price; }
@@ -474,12 +471,23 @@
             card.dataset.amount = d ? card.dataset.amountDelhi : card.dataset.amountGurgaon;
             card.dataset.price = d ? pe.dataset.pd : card.dataset.priceGurgaon;
           });
+          try { localStorage.setItem('w4y-store', a.value); } catch (e) { /* ignore */ }
         }
+        a.addEventListener('change', apply);
         c.addEventListener('change', function () {
-          try { localStorage.setItem('w4y-city', c.value); } catch (e) { /* ignore */ }
-          applyCity(c.value);
+          var first = opts.filter(function (o) { return o.getAttribute('data-city') === c.value; })[0];
+          if (first) a.value = first.value;
+          apply();
         });
-        function restore() { try { if (localStorage.getItem('w4y-city') === 'delhi') applyCity('delhi'); } catch (e) { /* ignore */ } }
+        function restore() {
+          try {
+            var q = new URLSearchParams(location.search).get('location');      // a shared link wins over the saved choice
+            var s = (q && opts.some(function (o) { return o.value === q; })) ? q : localStorage.getItem('w4y-store');
+            if (s && opts.some(function (o) { return o.value === s; })) a.value = s;
+            else if (localStorage.getItem('w4y-city') === 'delhi') a.value = 'vasant-vihar';   // previous visitors who chose Delhi
+          } catch (e) { /* ignore */ }
+          apply();
+        }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore); else restore();
       })();
     </script>
@@ -2701,8 +2709,8 @@
 
   <a class="book-fab" href="https://app.wash4you.in/website/W10795" target="_blank" rel="noopener" aria-label="Book free pickup">Book Pickup</a>
 
-  <script src="../assets/js/main.js?v=20261130171505" defer></script>
-<script src="../assets/js/pricing-location.js?v=20261130171505" defer></script>
+  <script src="../assets/js/main.js?v=20261130173623" defer></script>
+<script src="../assets/js/pricing-location.js?v=20261130173623" defer></script>
 
   <script>
   (function () {
