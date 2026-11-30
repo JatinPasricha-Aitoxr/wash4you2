@@ -168,11 +168,17 @@
         if (!c || !a) return;
         var note = document.querySelector('[data-city-delhi-note]'), nm = document.querySelector('[data-city-name]');
         var opts = Array.prototype.slice.call(a.options);
-        // One list of stores. The store decides the city (and so the Delhi or Gurgaon rate list); picking a
-        // city jumps to that city's first store.
+        // The City choice decides which stores are listed (Gurgaon: its four stores, Delhi: Vasant Vihar),
+        // which rate list is used, and the heading. Without JavaScript the full list stays as written.
+        function fill(city, want) {
+          var mine = opts.filter(function (o) { return o.getAttribute('data-city') === city; });
+          while (a.firstChild) a.removeChild(a.firstChild);
+          mine.forEach(function (o) { a.appendChild(o); });
+          var pick = mine.filter(function (o) { return o.value === want; })[0] || mine[0];
+          if (pick) a.value = pick.value;
+        }
         function apply() {
-          var o = a.options[a.selectedIndex], d = o && o.getAttribute('data-city') === 'delhi';
-          c.value = d ? 'delhi' : 'gurgaon';
+          var o = a.options[a.selectedIndex], d = c.value === 'delhi';
           if (note) note.hidden = true;
           if (nm) nm.textContent = d ? 'Delhi' : 'Gurgaon';
           var l = document.querySelector('[data-location-name]');
@@ -187,18 +193,17 @@
           try { localStorage.setItem('w4y-store', a.value); } catch (e) { /* ignore */ }
         }
         a.addEventListener('change', apply);
-        c.addEventListener('change', function () {
-          var first = opts.filter(function (o) { return o.getAttribute('data-city') === c.value; })[0];
-          if (first) a.value = first.value;
-          apply();
-        });
+        c.addEventListener('change', function () { fill(c.value); apply(); });
         function restore() {
+          var want = null;
           try {
             var q = new URLSearchParams(location.search).get('location');      // a shared link wins over the saved choice
-            var s = (q && opts.some(function (o) { return o.value === q; })) ? q : localStorage.getItem('w4y-store');
-            if (s && opts.some(function (o) { return o.value === s; })) a.value = s;
-            else if (localStorage.getItem('w4y-city') === 'delhi') a.value = 'vasant-vihar';   // previous visitors who chose Delhi
+            want = (q && opts.some(function (o) { return o.value === q; })) ? q : localStorage.getItem('w4y-store');
+            if (!want && localStorage.getItem('w4y-city') === 'delhi') want = 'vasant-vihar';   // earlier visitors who chose Delhi
           } catch (e) { /* ignore */ }
+          var o = opts.filter(function (x) { return x.value === want; })[0] || opts[0];
+          c.value = o.getAttribute('data-city');
+          fill(c.value, o.value);
           apply();
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore); else restore();
