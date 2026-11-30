@@ -27,7 +27,8 @@
     var nameEl = document.querySelector('[data-location-name]');
 
     function label(opt) {
-      return opt ? opt.textContent : '';
+      // data-short is the heading form ("Vasant Vihar" for the option "Delhi - Vasant Vihar").
+      return opt ? (opt.getAttribute('data-short') || opt.textContent) : '';
     }
 
     function setHeading(opt) {

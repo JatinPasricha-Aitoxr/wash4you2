@@ -139,6 +139,13 @@
       "url": "https://app.wash4you.in/website/W10795"
     }
   },
+  "pricing_stores": [
+    { "label": "Sector 43", "short": "Sector 43", "slug": "sector-43", "city": "gurgaon" },
+    { "label": "Sector 49", "short": "Sector 49", "slug": "sector-49", "city": "gurgaon" },
+    { "label": "Sector 7", "short": "Sector 7", "slug": "sector-7", "city": "gurgaon" },
+    { "label": "Sector 37", "short": "Sector 37", "slug": "sector-37", "city": "gurgaon" },
+    { "label": "Delhi - Vasant Vihar", "short": "Vasant Vihar", "slug": "vasant-vihar", "city": "delhi" }
+  ],
   "pricing_areas": [
     {
       "label": "Sushant Lok",
