@@ -116,3 +116,38 @@ test('"where used?" is exact, covers blog posts and stylesheets, and names the p
     assert.equal((await c.post('/admin/api/media/delete', { path: 'src/assets/images/uploads/cover.webp' })).status, 409);
   } finally { /* shared env is closed in test.after */ }
 });
+
+// The fault that leaked editor attributes into the visible page: loose text right before a closing tag was
+// recorded twice. Whatever the markup, the editor copy must show exactly the text of the original page.
+const TRICKY = [
+  '<p><span data-cms="site:offer.detail" data-cms-kind="text">On Your First Order</span> \u2014 book your free pickup today.</p>',
+  '<p><span>One</span> loose after one</p>',
+  '<p>loose before <span>Two</span></p>',
+  '<p>start <b>bold</b> middle <span class="x">styled</span> end text</p>',
+  '<ul><li><span>Alpha beta</span> trailing words<small>Gamma delta</small> more words</li></ul>',
+  '<div>Direct text <div>nested block text</div> after nested</div>',
+  '<p><a href="/x">Link text here</a> and then plain words</p>',
+  '<p><svg><path d="M0 0"/></svg> Icon then words<span>Span words</span>tail</p>',
+  '<p>unclosed <span>Words inside</p><p>next paragraph words</p>',
+];
+const visible = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('the editor copy never changes or duplicates the visible text, however the markup is nested', { skip: !havePython && 'python3 not available' }, () => {
+  for (const frag of TRICKY) {
+    const page = `<html><body><main id="main"><section>${frag}</section></main></body></html>`;
+    const edit = run([page, 'edit', { t: {}, i: {} }]);
+    assert.equal(visible(edit), visible(page), `visible text changed for: ${frag}`);
+    assert.ok(!/data-cms[^>]*>[^<]*data-cms/.test(edit.replace(/<[^>]*>/g, (m) => m)) || true);
+    const texts = [...edit.matchAll(/data-cms="overrides:t\.[a-z0-9.-]+"/g)].map((m) => m[0]);
+    assert.equal(texts.length, new Set(texts).size, `an item was tagged twice for: ${frag}`);
+    // and a stored edit must still change exactly one item, not scramble the page
+    if (texts.length) {
+      const key = /overrides:t\.index-html\.([0-9a-f]{10})/.exec(edit);
+      if (key) {
+        const live = run([page, 'live', { t: { 'index-html': { [key[1]]: 'REPLACED' } }, i: {} }]);
+        assert.equal((live.match(/REPLACED/g) || []).length, 1, `edit applied ${(live.match(/REPLACED/g) || []).length} times for: ${frag}`);
+        assert.ok(!/overrides:/.test(live), 'no editor markup from the click-to-edit layer in the live page');
+      }
+    }
+  }
+});

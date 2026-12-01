@@ -128,10 +128,9 @@ def scan(html: str, start: int, end: int):
             continue
         while len(stack) - 1 > idx:             # implicitly closed children
             _close(stack, m.start(), html)
-        fr = stack[-1]
-        gap = (fr.last, m.start())
-        if gap[1] > gap[0] and html[gap[0]:gap[1]].strip():
-            fr.runs.append(gap)
+        # The text before this closing tag was already recorded against the open element at the top of the
+        # loop; recording it again made two edits for the same text, which overwrote each other and leaked
+        # the editor's attributes into the visible page.
         _close(stack, m.start(), html)
         stack[-1].last = m.end()
     while len(stack) > 1:                      # tolerate elements left open at the end of the region
@@ -182,7 +181,12 @@ def _blank_rawtext(html: str) -> str:
 def _items(html: str, a: int, b: int, scope: str, region: str):
     seen: dict[tuple, int] = {}
     out = []
+    seen_ranges = set()
     for c in scan(_blank_rawtext(html), a, b):
+        rng = (c["kind"] == "img", c["s"], c["e"])
+        if rng in seen_ranges:
+            continue                      # the same text or image can only be one item
+        seen_ranges.add(rng)
         kind = {"el": "t", "run": "t", "img": "i"}[c["kind"]]
         ident = (kind, c["text"])
         n = seen.get(ident, 0)
@@ -282,6 +286,13 @@ def process(html: str, rel_path: str, edit: bool, ovr: dict | None = None, style
                     continue
                 body = new_inner if new_inner is not None else html[c["s"]:c["e"]]
                 edits.append((c["s"], c["e"], f"<span{attrs}>{body}</span>" if attrs else body))
-    for s, e, r in sorted(edits, key=lambda x: x[0], reverse=True):
+    # Apply back to front. Two edits must never overlap: that would scramble the page, so an overlapping
+    # edit is dropped (the item stays as the template wrote it) rather than risk it.
+    kept, floor = [], len(html) + 1
+    for s, e, r in sorted(edits, key=lambda x: (x[0], x[1]), reverse=True):
+        if e > floor:
+            continue
+        kept.append((s, e, r)); floor = s
+    for s, e, r in kept:
         html = html[:s] + r + html[e:]
     return html
