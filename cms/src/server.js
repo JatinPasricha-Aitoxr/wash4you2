@@ -93,14 +93,14 @@ function createApp({ repo, content, media } = {}) {
     const drafts = await content.listDrafts();
     const revs = await content.listRevisions(5);
     const lastPub = await db.one("SELECT created_at, message FROM revisions WHERE kind = 'publish' ORDER BY id DESC LIMIT 1");
-    const m = await media.list({ limit: 1 });
+    const m = await media.list({ limit: 1 }).catch(() => ({ total: null }));
     const pages = await studioPages();
     const postList = await posts.list().catch(() => null);
     const log = await db.query('SELECT a.action, a.detail, a.at, u.username FROM audit_log a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 8');
     res.json({
       drafts: drafts.length, pages: pages.length, posts: postList ? postList.length : null, media: m.total, revisions: (await db.one("SELECT COUNT(*) AS n FROM revisions WHERE kind = 'publish'")).n * 1,
       lastPublish: lastPub ? { at: Number(lastPub.created_at), message: lastPub.message } : null,
-      recent: revs, editSite: editsite.status(), repoDriver: repo.name, siteUrl: config.publicSiteUrl,
+      recent: revs, editSite: editsite.status(), repoDriver: repo.name, siteUrl: config.publicSiteUrl, github: await repo.health(),
       activity: log.map((r) => ({ action: r.action, detail: r.detail, at: Number(r.at), by: r.username })),
     });
   }));
@@ -346,7 +346,7 @@ function createApp({ repo, content, media } = {}) {
   app.use((err, req, res, next) => {
     const status = err.status || (err.type === 'entity.too.large' ? 413 : 500);
     if (status >= 500) console.error(err);
-    res.status(status).json({ error: status >= 500 ? 'Something went wrong. Your work has not been lost; try again.' : err.message, ...(err.refs ? { refs: err.refs } : {}) });
+    res.status(status).json({ error: status >= 500 && !err.expose ? 'Something went wrong. Your work has not been lost; try again.' : err.message, ...(err.code ? { code: err.code } : {}), ...(err.refs ? { refs: err.refs } : {}) });
   });
   return app;
 }
@@ -365,7 +365,7 @@ async function main() {
   app.listen(config.port, () => console.log(`Wash4You admin listening on :${config.port} (${config.repoDriver} repo, ${config.dbDriver} db)`));
   await db.init();
   await require('./schema').migrate();
-  editsite.ensure();   // fetch the editor build in the background if the host lost it
+  editsite.keepFresh();   // download the editor build now and keep it current (also if the host lost it)
 }
 // Hostinger loads the entry file through its own wrapper (require.main !== module),
 // so start unless the test runner is only importing createApp.

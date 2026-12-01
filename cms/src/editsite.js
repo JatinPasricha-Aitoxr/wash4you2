@@ -19,15 +19,23 @@ function safeFile(rel) {
 function status() {
   const root = dir();
   const has = fs.existsSync(path.join(root, 'index.html'));
-  return { ready: has, dir: root, builtAt: has ? fs.statSync(path.join(root, 'index.html')).mtimeMs : null };
+  return { ready: has, dir: root, builtAt: has ? fs.statSync(path.join(root, 'index.html')).mtimeMs : null, downloadedWithoutToken: !!lastRefresh.anonymous };
+}
+let lastRefresh = { at: null, anonymous: false };
+// The site's repository is public, so the editor copy can be downloaded without the access token. A rejected
+// or missing token therefore no longer leaves the editor empty or stale; only publishing needs the token.
+async function download(branch, token) {
+  const g = config.github;
+  const headers = { 'User-Agent': 'wash4you-cms', Accept: 'application/vnd.github+json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/zipball/${encodeURIComponent(branch)}`, { headers, redirect: 'follow' });
 }
 async function refresh() {
   const g = config.github;
-  if (!g.token) throw new Error('GITHUB_TOKEN is not set');
-  const res = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/zipball/${encodeURIComponent(g.editBranch)}`, {
-    headers: { Authorization: `Bearer ${g.token}`, 'User-Agent': 'wash4you-cms', Accept: 'application/vnd.github+json' }, redirect: 'follow',
-  });
-  if (!res.ok) throw new Error(`GitHub ${res.status} downloading the ${g.editBranch} branch. Has the "Build editor site" workflow run yet?`);
+  let anonymous = false;
+  let res = g.token ? await download(g.editBranch, g.token) : null;
+  if (!res || res.status === 401 || res.status === 403) { res = await download(g.editBranch, null); anonymous = true; }
+  if (!res.ok) throw new Error(`GitHub ${res.status} downloading the ${g.editBranch} branch. Has the "Publish site (admin)" workflow run yet?`);
   const zip = new AdmZip(Buffer.from(await res.arrayBuffer()));
   const root = path.resolve(config.editSiteDir);
   const tmp = root + '.new';
@@ -46,19 +54,28 @@ async function refresh() {
   if (fs.existsSync(root)) fs.renameSync(root, root + '.old');
   fs.renameSync(tmp, root);
   fs.rmSync(root + '.old', { recursive: true, force: true });
+  lastRefresh = { at: Date.now(), anonymous };
   return status();
 }
 // Make sure the editor copy exists. If it is missing (first start, or the host wiped it on a
 // redeploy) download it once, shared between concurrent callers. Never throws.
 let pending = null;
 function ensure() {
-  if (status().ready || config.repoDriver === 'local' || !config.github.token) return Promise.resolve(status());
+  if (status().ready || config.repoDriver === 'local') return Promise.resolve(status());
   if (!pending) pending = refresh().catch((e) => { console.error('Editor build download failed:', e.message); return status(); }).finally(() => { pending = null; });
   return pending;
 }
 // After a publish the site rebuild takes a few minutes; fetch the new editor build when it should be ready.
 function refreshLater() {
-  if (config.repoDriver === 'local' || !config.github.token) return;
+  if (config.repoDriver === 'local') return;
   for (const sec of [150, 330]) setTimeout(() => refresh().catch((e) => console.error('Scheduled editor refresh failed:', e.message)), sec * 1000).unref();
 }
-module.exports = { dir, safeFile, status, refresh, ensure, refreshLater };
+// Keep the editor copy current without anyone pressing a button: on start-up (a redeploy often changes what the
+// editor needs) and then every 30 minutes (the site is also rebuilt by code changes, not only by admin publishes).
+function keepFresh() {
+  if (config.repoDriver === 'local') return;
+  const run = () => refresh().catch((e) => console.error('Editor build download failed:', e.message));
+  run();
+  setInterval(run, 30 * 60 * 1000).unref();
+}
+module.exports = { dir, safeFile, status, refresh, ensure, refreshLater, keepFresh };

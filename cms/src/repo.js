@@ -34,6 +34,7 @@ function localDriver(root) {
   };
   return {
     name: 'local',
+    async health() { return { ok: true }; },
     async read(p) { const f = abs(p); return fs.existsSync(f) ? fs.readFileSync(f) : null; },
     async list(prefix) {
       const out = []; walk(abs(prefix), out);
@@ -63,10 +64,32 @@ function githubDriver(g) {
       'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'wash4you-cms', ...(opts.headers || {}),
     },
   });
+  // GitHub refusing the access token is the one failure the owner can fix in a minute, so say exactly that
+  // (the generic "Something went wrong" hid it for days). `expose` lets the error handler show the message.
+  const authError = (status) => Object.assign(new Error(
+    `GitHub rejected the admin's access token (HTTP ${status}). Create a new fine-grained token for the ${g.repo} repository `
+    + '(Contents: Read and write) and put it in the GITHUB_TOKEN environment variable of the admin app in Hostinger, then restart the app. '
+    + 'Your drafts are safe in the admin and publish as soon as the token works.'), { status: 503, expose: true, code: 'github_auth' });
   const json = async (res) => {
+    if (res.status === 401 || res.status === 403 && res.headers.get('x-ratelimit-remaining') !== '0') throw authError(res.status);
     if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.text()).slice(0, 200)}`);
     return res.json();
   };
+  let healthCache = null;
+  async function health() {
+    if (healthCache && Date.now() - healthCache.at < 60e3) return healthCache.value;
+    let value;
+    try {
+      const res = await api('');
+      if (res.ok) {
+        const d = await res.json();
+        value = d.permissions && d.permissions.push === false ? { ok: false, problem: 'The access token can read the repository but not write to it, so nothing can be published. Give it Contents: Read and write.' } : { ok: true };
+      } else if (res.status === 401 || res.status === 403) value = { ok: false, problem: authError(res.status).message };
+      else value = { ok: false, problem: `GitHub answered HTTP ${res.status}.` };
+    } catch (e) { value = { ok: false, problem: `Could not reach GitHub: ${e.message}` }; }
+    healthCache = { at: Date.now(), value };
+    return value;
+  }
   let treeCache = null;
   const invalidate = () => { treeCache = null; };
   async function tree() {
@@ -77,10 +100,12 @@ function githubDriver(g) {
   }
   return {
     name: 'github',
+    health,
     async read(p) {
       const res = await api(`/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(g.branch)}`,
         { headers: { Accept: 'application/vnd.github.raw+json' } });
       if (res.status === 404) return null;
+      if (res.status === 401) throw authError(401);
       if (!res.ok) throw new Error(`GitHub ${res.status} reading ${p}`);
       return Buffer.from(await res.arrayBuffer());
     },
@@ -118,4 +143,4 @@ function create(overrides = {}) {
   if (!config.github.token && !overrides.github) throw new Error('GITHUB_TOKEN is not set');
   return githubDriver(overrides.github || config.github);
 }
-module.exports = { create, assertWritable, SAFE_PATH };
+module.exports = { create, assertWritable, SAFE_PATH, githubDriver };

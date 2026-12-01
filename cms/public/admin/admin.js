@@ -47,14 +47,21 @@
     return api("/admin/api/overview").then(function (o) {
       var card = function (n, l) { return h("div", { class: "card" }, h("b", { text: String(n) }), h("span", { text: l })); };
       var rows = o.activity.map(function (a) { return h("tr", {}, h("td", { text: when(a.at) }), h("td", { text: a.by || "-" }), h("td", { text: a.action.replace(/_/g, " ") }), h("td", { text: a.detail })); });
+      // The GitHub connection is what publishing, the blog list and the media library depend on: when it is
+      // broken, say so first, in words, with the fix.
+      var gh = o.github && !o.github.ok ? h("div", { class: "panel", style: "border:2px solid #c0392b;background:#fdf0ee" },
+        h("h2", { text: "Publishing is switched off: GitHub is not accepting the admin's access token" }),
+        h("p", { text: o.github.problem }),
+        h("p", { class: "status", text: "Until this is fixed: the blog list, media library and SEO pages cannot load, and Publish will fail. Drafts you save are kept." })) : null;
       main.replaceChildren(
+        gh,
         h("div", { class: "top" }, h("h1", { text: "Overview" }), h("span", { class: "sp" }),
           h("button", { class: "btn", onclick: function () { show("blog"); } }, "Write a blog post"), h("a", { class: "btn btn--primary", href: "/studio" }, "Open visual editor"), h("a", { class: "btn", href: o.siteUrl, target: "_blank", rel: "noopener" }, "View live site")),
         h("div", { class: "cards" }, card(o.pages, "Editable pages"), o.posts != null ? card(o.posts, "Blog posts") : null, card(o.drafts, "Unpublished changes"), card(o.media, "Images in library"), card(o.revisions, "Published versions")),
         h("div", { class: "panel" }, h("h2", { text: "Status" }),
           h("p", { text: o.lastPublish ? "Last published " + when(o.lastPublish.at) + ": " + o.lastPublish.message : "Nothing has been published from the admin yet." }),
           h("p", { class: "status" + (o.drafts ? " warn" : ""), text: o.drafts ? o.drafts + " file(s) staged as drafts. Open Drafts & publishing to review and publish." : "No unpublished changes." }),
-          h("p", { class: "status" }, "Editor build: " + (o.editSite.ready ? "ready (" + when(o.editSite.builtAt) + ")" : "not downloaded yet. Use Drafts & publishing > Refresh editor build."), " Content source: " + o.repoDriver)),
+          h("p", { class: "status" }, "Editor build: " + (o.editSite.ready ? "ready (" + when(o.editSite.builtAt) + (o.editSite.downloadedWithoutToken ? ", downloaded without the token" : "") + ")" : "not downloaded yet. Use Drafts & publishing > Refresh editor build."), " Content source: " + o.repoDriver)),
         h("div", { class: "panel" }, h("h2", { text: "Recent activity" }), rows.length ? h("table", {}, h("tbody", {}, rows)) : h("p", { class: "empty", text: "No activity yet." })));
     });
   };
